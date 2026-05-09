@@ -1,0 +1,74 @@
+environment:
+  num_rooms: 3
+  episode_length: 96        # 15-min steps = 24 hours
+  timestep_minutes: 15
+  target_temp: 22.0
+  temp_min: 15.0
+  temp_max: 35.0
+
+hvac:
+  max_power_kw: 2.0
+  cop_cooling: 3.0
+  cop_heating: 2.5
+
+grid:
+  base_price: 0.08
+  mid_price: 0.14
+  peak_price: 0.22
+  peak_hours: [9, 10, 11, 17, 18, 19]
+  mid_hours: [7, 8, 12, 13, 14, 15, 16]
+  dr_probability: 0.15
+  dr_threshold_kw: 3.0
+  dr_penalty: 3.0
+
+solar:
+  panel_capacity_kw: 4.0
+  efficiency: 0.18
+  sunrise_hour: 6
+  sunset_hour: 19
+
+thermal:
+  resistance: 0.05
+  capacitance: 50000.0
+
+reward:
+  comfort_weight: 2.0
+  cost_weight: 1.0
+  solar_bonus_weight: 0.2
+  dr_penalty: 3.0
+  vacancy_bonus: 0.05
+
+training:
+  seed: 42
+  total_timesteps: 200000
+
+dqn:
+  learning_rate: 0.0005
+  buffer_size: 100000
+  learning_starts: 5000
+  batch_size: 128
+  tau: 0.01
+  gamma: 0.99
+  train_freq: 4
+  target_update_interval: 1000
+  exploration_fraction: 0.2
+  exploration_final_eps: 0.05
+  net_arch: [256, 256]
+
+ppo:
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 64
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  net_arch_pi: [256, 256]
+  net_arch_vf: [256, 256]
+
+evaluation:
+  n_eval_episodes: 10
+  deterministic: true

@@ -1,0 +1,13 @@
+============================================================
+HVAC RL BENCHMARK REPORT
+============================================================
+            mean_reward  std_reward  total_cost  comfort_violations  dr_compliance  solar_utilization  pre_cooling_score
+agent                                                                                                                   
+Rule-Based    -4.691057    0.217670    5.332193               111.6       1.000000           0.738590                0.0
+DQN           -2.423202    0.190276    7.200457                75.0       0.625000           0.691395                0.0
+PPO           -2.311455    0.291511    6.647685                83.2       0.642857           0.599852                0.0
+
+Best Reward     : PPO
+Lowest Cost     : Rule-Based
+Best DR Compliance: Rule-Based
+Best Solar Util : Rule-Based
