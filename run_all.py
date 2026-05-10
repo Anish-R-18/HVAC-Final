@@ -1,4 +1,6 @@
 """Master execution script — runs full pipeline end-to-end."""
+import matplotlib
+matplotlib.use('Agg')
 import argparse
 import subprocess
 import sys
@@ -43,7 +45,7 @@ def main():
     ensure_dir("results")
     ensure_dir("models")
 
-    timesteps = "20000" if args.quick else str(config["training"]["total_timesteps"])
+    timesteps = "50000" if args.quick else str(config["training"]["total_timesteps"])
     n_eval = 2 if args.quick else 5
 
     print("\n" + "=" * 50)

@@ -1,6 +1,6 @@
 environment:
   num_rooms: 3
-  episode_length: 96        # 15-min steps = 24 hours
+  episode_length: 96      
   timestep_minutes: 15
   target_temp: 22.0
   temp_min: 15.0
@@ -12,14 +12,14 @@ hvac:
   cop_heating: 2.5
 
 grid:
-  base_price: 0.08
-  mid_price: 0.14
-  peak_price: 0.22
+  base_price: 3.2
+  mid_price: 5.6
+  peak_price: 8.8
   peak_hours: [9, 10, 11, 17, 18, 19]
   mid_hours: [7, 8, 12, 13, 14, 15, 16]
   dr_probability: 0.15
   dr_threshold_kw: 3.0
-  dr_penalty: 3.0
+  dr_penalty: 1.0
 
 solar:
   panel_capacity_kw: 4.0
@@ -32,18 +32,18 @@ thermal:
   capacitance: 50000.0
 
 reward:
-  comfort_weight: 2.0
-  cost_weight: 1.0
-  solar_bonus_weight: 0.2
-  dr_penalty: 3.0
-  vacancy_bonus: 0.05
+  comfort_weight: 1.5
+  cost_weight: 0.15
+  solar_bonus_weight: 1.5
+  dr_penalty: 1.0
+  vacancy_bonus: 0.1
 
 training:
   seed: 42
-  total_timesteps: 200000
+  total_timesteps: 1000000
 
 dqn:
-  learning_rate: 0.0005
+  learning_rate: 0.001
   buffer_size: 100000
   learning_starts: 5000
   batch_size: 128
@@ -51,23 +51,25 @@ dqn:
   gamma: 0.99
   train_freq: 4
   target_update_interval: 1000
-  exploration_fraction: 0.2
+  exploration_fraction: 0.3
   exploration_final_eps: 0.05
   net_arch: [256, 256]
+  verbose: 0
 
 ppo:
-  learning_rate: 0.0003
+  learning_rate: 0.0005
   n_steps: 2048
   batch_size: 64
   n_epochs: 10
   gamma: 0.99
   gae_lambda: 0.95
   clip_range: 0.2
-  ent_coef: 0.01
+  ent_coef: 0.02
   vf_coef: 0.5
   max_grad_norm: 0.5
   net_arch_pi: [256, 256]
   net_arch_vf: [256, 256]
+  verbose: 0
 
 evaluation:
   n_eval_episodes: 10

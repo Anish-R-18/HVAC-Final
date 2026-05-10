@@ -1,4 +1,6 @@
 """Visualization pipeline for HVAC RL project."""
+import matplotlib
+matplotlib.use('Agg')
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -177,7 +179,7 @@ def plot_price_and_solar_overlay(episode_log: list, timestep_minutes: int = 15, 
     fig, ax1 = plt.subplots(figsize=(12, 4))
     ax2 = ax1.twinx()
 
-    ax1.step(steps, prices, color="#E53935", linewidth=1.5, label="Electricity Price ($/kWh)")
+    ax1.step(steps, prices, color="#E53935", linewidth=1.5, label="Electricity Price (₹/kWh)")
     ax2.fill_between(steps, solar, alpha=0.5, color=PALETTE["solar"], label="Solar Generation (kW)")
 
     # Highlight DR windows
@@ -192,7 +194,7 @@ def plot_price_and_solar_overlay(episode_log: list, timestep_minutes: int = 15, 
             in_dr = False
 
     ax1.set_xlabel("Timestep")
-    ax1.set_ylabel("Price ($/kWh)", color="#E53935")
+    ax1.set_ylabel("Price (₹/kWh)", color="#E53935")
     ax2.set_ylabel("Solar (kW)", color="#FFC107")
     ax1.set_title("Electricity Price, Solar Generation & Demand Response Events")
     lines1, labels1 = ax1.get_legend_handles_labels()

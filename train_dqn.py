@@ -10,7 +10,22 @@ from utils.logger import MetricsCallback
 from utils.helpers import load_config, ensure_dir, validate_env
 from utils.logger import ExperimentLogger
 from evaluate import evaluate_agent
+from stable_baselines3.common.callbacks import BaseCallback
 
+
+class ProgressCallback(BaseCallback):
+    def __init__(self, log_interval=10000, verbose=1):
+        super().__init__(verbose)
+        self.log_interval = log_interval
+
+    def _on_step(self) -> bool:
+        if self.num_timesteps % self.log_interval == 0:
+            print(f"\n{'='*60}")
+            print(f"Step: {self.num_timesteps:,} / {self.model.num_timesteps:,}")
+            print(f"Episodes: {self.num_timesteps // 96}")
+            print(f"Time elapsed: {int(self.model.num_timesteps / 198)} seconds")
+            print(f"{'='*60}\n")
+        return True
 
 def parse_args():
     p = argparse.ArgumentParser()
@@ -44,6 +59,7 @@ def main():
     agent = DQNAgent(train_env, config)
 
     callbacks = [
+        ProgressCallback(log_interval=10000),
         EvalCallback(
             Monitor(HVACEnv(config)),
             best_model_save_path="models/dqn_best",
@@ -51,7 +67,7 @@ def main():
             eval_freq=10000,
             n_eval_episodes=3,
             deterministic=True,
-            verbose=1,
+            verbose=0,
         ),
         CheckpointCallback(
             save_freq=25000,
@@ -70,7 +86,7 @@ def main():
     print("\nEvaluating DQN...")
     result = evaluate_agent(agent.get_model(), eval_env, n_episodes=5, agent_name="DQN")
     print(f"  Mean Reward : {result['mean_reward']:.3f} ± {result['std_reward']:.3f}")
-    print(f"  Total Cost  : ${result['total_cost']:.4f}")
+    print(f"  Total Cost  : ₹{result['total_cost']:.4f}")
     print(f"  Comfort Viol: {result['comfort_violations']:.1f}")
     print(f"  DR Viol     : {result['dr_violations']:.1f}")
     print(f"  Solar Used  : {result['solar_utilized_kwh']:.3f} kWh")

@@ -56,11 +56,13 @@ class HVACEnv(gym.Env):
     def _init_spaces(self):
         # obs: room_temps(n) + occupancy(n) + outdoor_temp(1) + tod(1) + dow(1)
         #       + price(1) + price_forecast(4) + solar(1) + dr_flag(1)
-        obs_dim = self.num_rooms * 2 + 10
+        obs_dim = self.num_rooms * 2 + 10  # ← This should still be correct
+        # For 5 rooms: 5*2 + 10 = 20 ✓
+        
         self.observation_space = spaces.Box(
             low=-np.inf, high=np.inf, shape=(obs_dim,), dtype=np.float32
         )
-        self.action_space = spaces.Discrete(self.n_actions)
+        self.action_space = spaces.Discrete(self.n_actions)  # 3^5 = 243
 
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
@@ -166,14 +168,19 @@ class HVACEnv(gym.Env):
         tod = (step % self.steps_per_day) / self.steps_per_day
         dow = ((step // self.steps_per_day) % 7) / 7.0
 
+        # Price range: 3.2 to 8.8 (₹/kWh)
+        price_min = self.config["grid"]["base_price"]      # 3.2
+        price_max = self.config["grid"]["peak_price"]      # 8.8
+        price_range = price_max - price_min                # 5.6
+
         obs = np.concatenate([
             (self.room_temps - 22.0) / 10.0,
             occupancy,
             [(outdoor_temp - 22.0) / 15.0],
             [tod],
             [dow],
-            [(price - 0.08) / 0.14],
-            (price_forecast - 0.08) / 0.14,
+            [(price - price_min) / price_range],           # ✓ FIXED: use config prices
+            (price_forecast - price_min) / price_range,    # ✓ FIXED
             [solar_kw / self.config["solar"]["panel_capacity_kw"]],
             [dr_active],
         ]).astype(np.float32)
